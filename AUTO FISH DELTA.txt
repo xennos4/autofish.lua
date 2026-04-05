@@ -1,0 +1,76 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "101 Survive: Good Rod Automator",
+   LoadingTitle = "Fisherman Class",
+   LoadingSubtitle = "by Nowenn",
+   ConfigurationSaving = { Enabled = false }
+})
+
+local MainTab = Window:CreateTab("Automation", 4483362458)
+local _G.AutoFish = false
+
+MainTab:CreateToggle({
+   Name = "Enable Auto Fish (Good Rod)",
+   CurrentValue = false,
+   Flag = "AutoFishFlag", 
+   Callback = function(Value)
+      _G.AutoFish = Value
+      if Value then
+         startFishing()
+      end
+   end,
+})
+
+function startFishing()
+    task.spawn(function()
+        while _G.AutoFish do
+            local player = game.Players.LocalPlayer
+            local character = player.Character or player.CharacterAdded:Wait()
+            local backpack = player.Backpack
+            
+            -- 1. Mencari dan Menggunakan Good Rod
+            local rod = character:FindFirstChild("Good Rod") or backpack:FindFirstChild("Good Rod")
+            
+            if rod then
+                if rod.Parent == backpack then
+                    character.Humanoid:EquipTool(rod)
+                end
+                
+                -- 2. Logika Melempar Umpan (Casting)
+                -- Kebanyakan game menggunakan aktivasi tool sederhana
+                rod:Activate() 
+                
+                -- 3. Menunggu Ikan (Bite Detection)
+                -- Di 101 Survive, biasanya ada indikator 'FishBite' atau 'Alert'
+                -- Kita gunakan simulasi tunggu atau deteksi UI/Object
+                local baitFound = false
+                repeat
+                    task.wait(0.1)
+                    -- Contoh Logika: Cek apakah ada notifikasi 'Bite' di layar
+                    -- if player.PlayerGui:FindFirstChild("FishingUI") then baitFound = true end
+                    
+                    -- Fallback: Gunakan delay jika deteksi objek sulit ditemukan (Good Rod biasanya 3-5 detik)
+                    task.wait(4) 
+                    baitFound = true
+                until baitFound or not _G.AutoFish
+                
+                -- 4. Menarik Ikan (Reeling)
+                if _G.AutoFish then
+                    rod:Activate() -- Menarik kembali
+                    print("Ikan didapat!")
+                end
+            else
+                Rayfield:Notify({
+                   Title = "Error",
+                   Content = "Good Rod tidak ditemukan di Inventory!",
+                   Duration = 5,
+                   Image = 4483362458,
+                })
+                _G.AutoFish = false
+                break
+            end
+            task.wait(2) -- Delay antar sesi agar tidak terdeteksi sistem
+        end
+    end)
+end
